@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "backend",
   "version": "1.0.0",
   "description": "Backend API for Ynov CI/CD",
@@ -15,7 +15,9 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.18.4",
-    "pg": "^8.11.0"
+    "pg": "^8.11.0",
+    "sequelize": "^6.37.8",
+    "sequelize-cli": "^6.6.5"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"

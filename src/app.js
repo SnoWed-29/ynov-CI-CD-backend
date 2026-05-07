@@ -1,6 +1,7 @@
 ﻿const express = require('express');
 const cors = require('cors');
-const pool = require('./configs/db');
+const { sequelize } = require('./models');
+const syncDatabase = require('./configs/sync');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -14,33 +15,34 @@ app.use(cors({
 
 app.use(express.json());
 
-// Check database connection on startup
-pool.query('SELECT 1')
-  .then(() => {
-    console.log('✅ Database connected successfully');
-  })
-  .catch((error) => {
-    console.error('❌ Database connection failed:', error.message);
-  });
-
-app.get('/', async (req, res) => {
+// Initialize database and start server
+const initializeApp = async () => {
   try {
-    await pool.query('SELECT 1');
-    res.json({
-      message: 'Hello world',
-      db: 'connected'
+    // Test database connection
+    await sequelize.authenticate();
+    console.log('✅ Database connected successfully');
+
+    // Sync models to database
+    await syncDatabase();
+
+    // Health check endpoint
+    app.get('/', async (req, res) => {
+      res.json({
+        message: 'Hello world',
+        db: 'connected',
+        timestamp: new Date().toISOString()
+      });
+    });
+
+    // Start server
+    app.listen(port, () => {
+      console.log(`🚀 Server listening on http://localhost:${port}`);
+      console.log(`📍 CORS enabled for: ${frontendUrl}`);
     });
   } catch (error) {
-    console.error('Database connection error:', error);
-    res.status(500).json({
-      message: 'Hello world',
-      db: 'failed',
-      error: error.message
-    });
+    console.error('❌ Failed to start server:', error.message);
+    process.exit(1);
   }
-});
+};
 
-app.listen(port, () => {
-  console.log(`🚀 Server listening on http://localhost:${port}`);
-  console.log(`📍 CORS enabled for: ${frontendUrl}`);
-});
+initializeApp();

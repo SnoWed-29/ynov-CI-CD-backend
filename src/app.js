@@ -1,7 +1,11 @@
-﻿const express = require('express');
+﻿require('dotenv').config();
+const express = require('express');
 const cors = require('cors');
 const { sequelize } = require('./models');
 const syncDatabase = require('./configs/sync');
+
+// Import routes
+const authRoutes = require('./routes/auth.routes');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -34,10 +38,31 @@ const initializeApp = async () => {
       });
     });
 
+    // Register routes
+    app.use('/api/auth', authRoutes);
+
+    // 404 handler
+    app.use((req, res) => {
+      res.status(404).json({
+        success: false,
+        message: 'Route not found'
+      });
+    });
+
+    // Error handler
+    app.use((err, req, res, next) => {
+      console.error('Server error:', err);
+      res.status(err.status || 500).json({
+        success: false,
+        message: err.message || 'Internal server error'
+      });
+    });
+
     // Start server
     app.listen(port, () => {
       console.log(`🚀 Server listening on http://localhost:${port}`);
       console.log(`📍 CORS enabled for: ${frontendUrl}`);
+      console.log(`📚 API endpoints available at http://localhost:${port}/api`);
     });
   } catch (error) {
     console.error('❌ Failed to start server:', error.message);

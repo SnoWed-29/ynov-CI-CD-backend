@@ -3,9 +3,12 @@ const express = require('express');
 const cors = require('cors');
 const { sequelize } = require('./models');
 const syncDatabase = require('./configs/sync');
+const seedDatabase = require('./configs/seed');
 
 // Import routes
 const authRoutes = require('./routes/auth.routes');
+const categoryRoutes = require('./routes/category.routes');
+const productRoutes = require('./routes/product.routes');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -29,6 +32,9 @@ const initializeApp = async () => {
     // Sync models to database
     await syncDatabase();
 
+    // Seed database with dummy data
+    await seedDatabase();
+
     // Health check endpoint
     app.get('/', async (req, res) => {
       res.json({
@@ -40,6 +46,8 @@ const initializeApp = async () => {
 
     // Register routes
     app.use('/api/auth', authRoutes);
+    app.use('/api/categories', categoryRoutes);
+    app.use('/api/products', productRoutes);
 
     // 404 handler
     app.use((req, res) => {
